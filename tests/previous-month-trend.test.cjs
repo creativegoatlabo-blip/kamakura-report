@@ -22,10 +22,10 @@ test('shorter months stay null and January correctly crosses years',()=>{
  assert.equal(read('01').previous_month,'2025-12');
  assert.equal(read('01').previous_month_dates[0],'2025-12-01');
 });
-test('all reports and four reservation metrics support both comparison modes',()=>{
+test('all reports and reservation metrics support both comparison modes',()=>{
  for(const f of fs.readdirSync('.').filter(x=>x.endsWith('.html')&&x!=='index.html')){
   const d=JSON.parse(fs.readFileSync(f,'utf8').match(/const reportData\s*=\s*(\{.*?\});/s)[1]).daily_trend;
-  for(const mode of ['reservations','new_reservations','bridal_fashion','new_bridal_fashion'])for(const comparison of ['yoy','mom']){
+  for(const mode of ['reservations','new_reservations','bridal_fashion','new_bridal','new_fashion'])for(const comparison of ['yoy','mom']){
    const day=buildIntervalConfig(d,'daily',mode,comparison),week=buildIntervalConfig(d,'weekly',mode,comparison);
    day.data.datasets.forEach((ds,i)=>assert.equal(sum(ds.data),sum(week.data.datasets[i].data),f));
   }

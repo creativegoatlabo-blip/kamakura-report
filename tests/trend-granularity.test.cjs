@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const {buckets, buildIntervalConfig} = require('../assets/trend-granularity.js');
+const {buckets, buildIntervalConfig, buildMonthlyReservationConfig} = require('../assets/trend-granularity.js');
 const read = stem => JSON.parse(fs.readFileSync(stem + '_2026_10.html', 'utf8').match(/const reportData\s*=\s*(\{.*?\});/s)[1]);
 const data = read('all_course_report');
 const sum = values => values.reduce((a,b) => a + (b ?? 0), 0);
@@ -41,10 +41,13 @@ test('daily and weekly totals reconcile to the existing October monthly counts f
             for (const [mode,source] of [['reservations','monthly_trend'],['new_reservations','new_monthly_trend']]) {
                 assert.equal(sum(buildIntervalConfig(r.daily_trend,period,mode).data.datasets[0].data),r[source].current_reservations[5]);
             }
-            for (const [mode,source] of [['bridal_fashion','monthly_trend'],['new_bridal_fashion','new_monthly_trend']]) {
-                const cfg=buildIntervalConfig(r.daily_trend,period,mode);
-                assert.equal(sum(cfg.data.datasets[0].data),r[source].current_bridal[5]);
-                assert.equal(sum(cfg.data.datasets[2].data),r[source].current_fashion[5]);
+            const booked = buildIntervalConfig(r.daily_trend, period, 'bridal_fashion');
+            assert.equal(sum(booked.data.datasets[0].data), r.monthly_trend.current_bridal[5]);
+            assert.equal(sum(booked.data.datasets[2].data), r.monthly_trend.current_fashion[5]);
+            for (const category of ['bridal', 'fashion']) {
+                const config = buildIntervalConfig(r.daily_trend, period, 'new_' + category);
+                assert.equal(config.data.datasets.length, 2);
+                assert.equal(sum(config.data.datasets[0].data), r.new_monthly_trend['current_' + category][5]);
             }
         }
     }
@@ -52,7 +55,7 @@ test('daily and weekly totals reconcile to the existing October monthly counts f
 
 test('Kuramae pre-opening comparison stays missing rather than becoming zero', () => {
     const d=read('kuramae_course_report').daily_trend;
-    for (const mode of ['new_reservations','reservations','bridal_fashion','new_bridal_fashion']) {
+    for (const mode of ['new_reservations','reservations','bridal_fashion','new_bridal','new_fashion']) {
         const cfg=buildIntervalConfig(d,'weekly',mode);
         assert.ok(cfg.data.datasets[1].data.every(v=>v===null));
     }
@@ -79,9 +82,27 @@ test('every report period has complete daily counts and weekly sums without boun
         const [year,month]=d.month.split('-').map(Number);
         assert.equal(d.dates.length,new Date(Date.UTC(year,month,0)).getUTCDate(),filename);
         assert.equal(new Set(d.dates).size,d.dates.length);
+        for (const category of ['bridal', 'fashion']) {
+            const mode = 'new_' + category;
+            const monthly = buildMonthlyReservationConfig(r, mode);
+            assert.equal(monthly.type, 'bar', filename);
+            assert.deepEqual(monthly.data.datasets.map(ds => ds.data),
+                [r.new_monthly_trend['current_' + category], r.new_monthly_trend['previous_' + category]], filename);
+            for (const [comparison, prefix] of [['mom', 'previous_month_'], ['yoy', 'previous_']]) {
+                const daily = buildIntervalConfig(d, 'daily', mode, comparison);
+                assert.equal(daily.type, 'bar');
+                const length = daily.data.labels.length;
+                assert.deepEqual(daily.data.datasets.map(ds => ds.data),
+                    [d['current_' + mode].slice(0, length), d[prefix + mode].slice(0, length)], filename);
+                assert.equal(buildIntervalConfig(d, 'weekly', mode, comparison).type, 'bar', filename);
+            }
+        }
+        assert.match(html, /id="trendSelector"[\s\S]*?<option value="new_bridal" selected>ブライダル 新規予約数<\/option>/);
+        assert.match(html, /id="cpaTrendSelector"[\s\S]*?<option value="new_fashion" selected>ファッション 新規予約数<\/option>/);
+        assert.doesNotMatch(html, /value="new_bridal_fashion"/);
         const groups=buckets(d,'weekly');
         assert.deepEqual(groups.flat(),d.dates.map((_,i)=>i));
-        for (const mode of ['reservations','new_reservations','bridal_fashion','new_bridal_fashion']) {
+        for (const mode of ['reservations','new_reservations','bridal_fashion','new_bridal','new_fashion']) {
             const day=buildIntervalConfig(d,'daily',mode);
             const week=buildIntervalConfig(d,'weekly',mode);
             day.data.datasets.forEach((ds,i)=>assert.equal(sum(ds.data),sum(week.data.datasets[i].data),filename+':'+mode));

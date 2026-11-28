@@ -141,7 +141,7 @@
         <!-- Unified Monthly Trend Chart -->
         <div class="glass-card p-6 mb-8 border-t-4 border-blue-500">
             <div class="flex flex-col items-stretch mb-4 gap-3">
-                <h3 id="trendSelectorTitle" class="text-lg font-semibold text-gray-800">月次推移</h3>
+                <h3 id="trendSelectorTitle" class="text-lg font-semibold text-gray-800">ブライダル 新規予約数</h3>
                 <div class="flex flex-wrap items-center gap-3">
                     <label class="text-sm text-gray-600" for="trendSelectorPeriod">表示単位</label>
                     <select id="trendSelectorPeriod" aria-label="上段グラフの表示単位" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white shadow-sm cursor-pointer">
@@ -151,7 +151,8 @@
                         <option value="new_reservations">新規予約数</option>
                         <option value="reservations">予約数</option>
                         <option value="bridal_fashion">ブライダル vs ファッション 予約数</option>
-                        <option value="new_bridal_fashion" selected>ブライダル vs ファッション 新規予約数</option>
+                        <option value="new_bridal" selected>ブライダル 新規予約数</option>
+                        <option value="new_fashion">ファッション 新規予約数</option>
                         <option value="sales">総売上</option>
                         <option value="customers">総客数</option>
                         <option value="unit_price">総客単価</option>
@@ -175,7 +176,7 @@
         <!-- Unified Monthly Trend Chart -->
         <div class="glass-card p-6 mb-8 border-t-4 border-orange-500">
             <div class="flex flex-col items-stretch mb-4 gap-3">
-                <h3 id="cpaTrendSelectorTitle" class="text-lg font-semibold text-gray-800">月次推移</h3>
+                <h3 id="cpaTrendSelectorTitle" class="text-lg font-semibold text-gray-800">ファッション 新規予約数</h3>
                 <div class="flex flex-wrap items-center gap-3">
                     <label class="text-sm text-gray-600" for="cpaTrendSelectorPeriod">表示単位</label>
                     <select id="cpaTrendSelectorPeriod" aria-label="下段グラフの表示単位" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white shadow-sm cursor-pointer">
@@ -185,7 +186,8 @@
                         <option value="new_reservations">新規予約数</option>
                         <option value="reservations">予約数</option>
                         <option value="bridal_fashion">ブライダル vs ファッション 予約数</option>
-                        <option value="new_bridal_fashion">ブライダル vs ファッション 新規予約数</option>
+                        <option value="new_bridal">ブライダル 新規予約数</option>
+                        <option value="new_fashion" selected>ファッション 新規予約数</option>
                         <option value="sales">総売上</option>
                         <option value="customers">総客数</option>
                         <option value="unit_price">総客単価</option>
@@ -196,9 +198,9 @@
                         <option value="fashion_customers">ファッション客数</option>
                         <option value="fashion_unit_price">ファッション客単価</option>
                         <option value="ad_spend">広告消化額（固定掲載費除外）</option><option value="ad_cpa">広告費ベースCPA</option><option value="monthly_cost">月間費用</option>
-                        <option value="bridal_cpa" selected>ブライダルCPA</option>
+                        <option value="bridal_cpa">ブライダルCPA</option>
                     </select>
-                    <span class="text-xs text-gray-400" id="cpaTrendNote">※monthly_costs.jsonの月間費用 ÷ 受付日ベースのブライダル予約数</span>
+                    <span class="text-xs text-gray-400" id="cpaTrendNote">※受付日ベース・キャンセル除外</span>
                 </div>
             </div>
             <div class="relative h-96">
@@ -629,7 +631,7 @@
 <!-- course-unit-price:end -->
     </div>
 
-    <script src="assets/trend-granularity.js?v=20261104-media"></script>
+    <script src="assets/trend-granularity.js?v=20261129-count-bars"></script>
     <script>
         // Data injected by python script
         const reportData = {"summary": {"current_year": {"total_reservations": 84, "total_cancels": 11, "total_bridal": 36}, "previous_year": {"total_reservations": 0, "total_cancels": 0, "total_bridal": 0}, "previous_month": {"total_reservations": 61, "total_cancels": 10, "total_bridal": 23}, "yoy_growth": {"reservations": null, "cancels": null, "bridal": null}, "mom_growth": {"reservations": 37.7, "cancels": 10.0, "bridal": 56.5}, "cancel_rate": 13.1, "prev_month_label": "2026年10月", "basis": "予約日ベース。総予約数はキャンセル込み、ブライダル予約数はキャンセル除外。", "period_start": "2026-11-01", "period_end": "2026-11-30", "period_label": "11月末までの予約予定（11月28日受付分まで）"}, "course_ranking": {"labels": ["結婚指輪手作りコース", "手作りペアリングコース", "結婚指輪・婚約指輪　ご見学", "結婚・婚約指輪手作りコース（３本制作）", "婚約指輪手作りコース", "アニバーサリーコース", "ダイヤモンドプロポーズコース"], "data": [31, 28, 13, 2, 7, 0, 3], "prev_year_data": [0, 0, 0, 0, 0, 0, 0], "prev_month_data": [22, 20, 15, 2, 1, 1, 0], "total": 84}, "new_reservation_ranking": {"labels": ["手作りペアリングコース", "結婚指輪手作りコース", "結婚指輪・婚約指輪　ご見学", "結婚・婚約指輪手作りコース（３本制作）", "婚約指輪手作りコース", "アニバーサリーコース", "ダイヤモンドプロポーズコース"], "data": [19, 31, 10, 1, 5, 1, 3], "prev_year_data": [0, 0, 0, 0, 0, 0, 0], "prev_month_data": [27, 24, 13, 0, 1, 0, 0], "total": 70}, "course_share": {"labels": ["婚約指輪手作りコース", "アニバーサリーコース", "手作りペアリングコース", "結婚指輪手作りコース", "結婚指輪・婚約指輪　ご見学", "結婚・婚約指輪手作りコース（３本制作）", "シルバーリング手作りコース", "ダイヤモンドプロポーズコース"], "data": [7, 0, 28, 31, 13, 2, 0, 3]}, "course_cancel": [{"course": "婚約指輪手作りコース", "total": 7, "cancels": 1, "rate": 14.3}, {"course": "手作りペアリングコース", "total": 28, "cancels": 2, "rate": 7.1}, {"course": "結婚指輪手作りコース", "total": 31, "cancels": 5, "rate": 16.1}, {"course": "結婚指輪・婚約指輪　ご見学", "total": 13, "cancels": 2, "rate": 15.4}, {"course": "結婚・婚約指輪手作りコース（３本制作）", "total": 2, "cancels": 1, "rate": 50.0}, {"course": "ダイヤモンドプロポーズコース", "total": 3, "cancels": 0, "rate": 0.0}], "day_type_share": {"labels": ["日", "月", "火", "水", "木", "金", "土"], "data": [25, 15, 7, 8, 0, 9, 20]}, "ampm_share": {"labels": ["午前", "午後"], "data": [29, 14]}, "monthly_trend": {"labels": ["5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月", "1月", "2月", "3月", "4月"], "current_reservations": [null, null, null, 248, 202, 61, 84, null, null, null, null, null], "current_cancels": [null, null, null, 57, 26, 10, 11, null, null, null, null, null], "current_bridal": [null, null, null, 124, 116, 23, 36, null, null, null, null, null], "current_fashion": [null, null, null, 38, 40, 17, 26, null, null, null, null, null], "previous_reservations": [null, null, null, null, null, null, null, null, null, null, null, null], "previous_cancels": [null, null, null, null, null, null, null, null, null, null, null, null], "previous_bridal": [null, null, null, null, null, null, null, null, null, null, null, null], "previous_fashion": [null, null, null, null, null, null, null, null, null, null, null, null]}, "new_monthly_trend": {"labels": ["5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月", "1月", "2月", "3月", "4月"], "current_reservations": [null, 37, 81, 156, 110, 74, 70, null, null, null, null, null], "current_bridal": [null, 35, 62, 91, 61, 29, 41, null, null, null, null, null], "current_fashion": [null, 1, 15, 39, 31, 31, 19, null, null, null, null, null], "previous_reservations": [null, null, null, null, null, null, null, null, null, null, null, null], "previous_bridal": [null, null, null, null, null, null, null, null, null, null, null, null], "previous_fashion": [null, null, null, null, null, null, null, null, null, null, null, null]}, "capacity_status": {"period": "2026年11月（11月28日受付分まで）", "bridal": {"weekday": {"act": 10, "cap": 40, "rate": 25.0}, "weekend": {"act": 26, "cap": 76, "rate": 34.2}, "total": {"act": 36, "cap": 116, "rate": 31.0}}, "fashion": {"weekday": {"act": 8, "cap": 40, "rate": 20.0}, "weekend": {"act": 18, "cap": 38, "rate": 47.4}, "total": {"act": 26, "cap": 78, "rate": 33.3}}}, "repeater_analysis": {"period": "2026年11月（11月28日受付分まで、過去の予約と照合）", "unique_customers": 71, "target_reservations": 73, "repeater_count": 4, "repeater_ratio": 5.6, "email_covered_reservations": 73, "missing_email_reservations": 0, "email_coverage_rate": 100.0, "data_status": "complete", "top_transitions": [{"pattern": "ご見学 → 結婚指輪", "count": 3}, {"pattern": "ご見学 → 婚約指輪", "count": 1}]}, "sales_trend": {"labels": ["5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月", "1月", "2月", "3月", "4月"], "sales": [null, null, null, 31598946, 30548727, 7459396, null, null, null, null, null, null], "customers": [null, null, null, 311, 301, 70, null, null, null, null, null, null], "unit_price": [null, null, null, 101604, 101491, 106563, null, null, null, null, null, null], "bridal_sales": [null, null, null, 30523146, 29463027, 6928096, null, null, null, null, null, null], "bridal_customers": [null, null, null, 235, 225, 44, null, null, null, null, null, null], "bridal_unit_price": [null, null, null, 129886, 130947, 157457, null, null, null, null, null, null], "fashion_sales": [null, null, null, 1075800, 1085700, 531300, null, null, null, null, null, null], "fashion_customers": [null, null, null, 76, 76, 26, null, null, null, null, null, null], "fashion_unit_price": [null, null, null, 14155, 14286, 20435, null, null, null, null, null, null]}, "prev_sales_trend": {"sales": [null, null, null, null, null, null, null, null, null, null, null, null], "customers": [null, null, null, null, null, null, null, null, null, null, null, null], "unit_price": [null, null, null, null, null, null, null, null, null, null, null, null], "bridal_sales": [null, null, null, null, null, null, null, null, null, null, null, null], "bridal_customers": [null, null, null, null, null, null, null, null, null, null, null, null], "bridal_unit_price": [null, null, null, null, null, null, null, null, null, null, null, null], "fashion_sales": [null, null, null, null, null, null, null, null, null, null, null, null], "fashion_customers": [null, null, null, null, null, null, null, null, null, null, null, null], "fashion_unit_price": [null, null, null, null, null, null, null, null, null, null, null, null]}, "bridal_cpa_trend": {"labels": ["5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月", "1月", "2月", "3月", "4月"], "basis": "kanto", "current_label": "今期 関東共通 広告媒体CPA", "previous_label": "前期 関東共通 広告媒体CPA", "note": "関東共通のGoogle・Facebook広告費 ÷ 同地域の受付日ベース・キャンセル除外のブライダル予約数。共通掲載費は未配賦", "current_cpa": [50206, 23298, 21155, 29396, 31057, 41091, 38307, null, null, null, null, null], "previous_cpa": [11209, 14397, 19051, 16083, 17933, 21221, 22842, 24202, 24171, 17705, 18619, 36943]}, "kengaku_conversion": null, "cost_roas": {"cost": 5631148, "sales": null, "roas": null, "bridal_count": 147, "observed_bridal_count": 147, "cpa": 38307, "cpa_status": "partial", "cpa_note": "受付1〜28日・取消除外。全流入予約を分母とする費用指標。共通固定費は未配賦。", "period": "広告消化 2026-11-01〜2026-11-28 / 11月28日深夜〜29日未明取得", "month_status": "partial", "ad_spend": 5631148, "listing_fees": 0, "sources": [{"name": "Google広告 API", "amount": 4016065}, {"name": "Meta広告 Ads Manager", "amount": 1615083}], "spreadsheet_comparison": null, "allocation_note": "広告費は1〜28日。関東は3店舗合算のまま店舗配賦しません。固定費は全店のみ。LINEヤフー広告費は含みません。", "basis": "kanto", "basis_label": "関東共通 広告媒体CPA", "prev_year": {"cost": null, "sales": null, "roas": null, "bridal_count": null, "cpa": null}, "prev_month": {"cost": null, "sales": null, "roas": null, "bridal_count": null, "cpa": null}}, "meta": {"generated_at": "2026-11-29T00:11:16+09:00", "cost_source": "monthly_costs.json", "data_quality_note": "受付予約・広告費は11月1〜28日、前月の日別比較は10月1〜28日です。総予約数には11月末までの来店予定と取消を含みます。受付の有効予約数とブライダル予約数は取消を除いています。月額掲載費320,000円のうちマイナビ50,000円は暫定額です。11月の出納帳は未入手のため、売上・客数・客単価・ROASは未集計です。見学後の制作予約は28日受付分まで、予約枠は11月全30日の設定を集計しました。予約・取消状態は11月29日未明の確認時点です。", "summary_basis_revision": "2026-09-07_july_booked_date", "capacity_source": "4店舗の予約管理・時間枠設定。11月全30日を確認。", "presentation_revision": "2026-09-07_july_full_names_seven_courses", "ranking_excluded_courses": {"booked": {"シルバーリング手作りコース": 0}, "accepted": {"シルバーリング手作りコース": 0}}, "reservation_snapshot_checked_at": "2026-11-29", "build_mode": "aggregate_refresh_20261129", "publication_base_commit": "2f564980f882b88aac136fa7d386cacc6d3a229d", "conversion_analysis_as_of": "2026-11-28", "monthly_history_updated_on": "2026-11-29", "monthly_history_note": "11月は28日までの受付・広告費。来店予定は月末まで。固定費は月額、マイナビ暫定。既存の過去月実績は保持。", "reservation_received_through": "2026-11-28", "daily_media_updated_at": "2026-11-29T00:11:16+09:00", "sales_history_checked_at": "2026-11-29T00:11:16+09:00", "sales_history_fallbacks": {"2025-06": {"大阪中崎町": "non-numeric cached value: C7='#ERROR!'"}}, "conversion_checked_at": "2026-11-29T00:30:45+09:00", "followup_analysis_as_of": "2026-11-28", "followup_cohort_start": "2026-07-01"}, "daily_trend": {"month": "2026-11", "as_of": "2026-11-29", "accepted_through": "2026-11-28", "previous_year": 2025, "dates": ["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-15", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30"], "previous_month": "2026-10", "previous_month_dates": ["2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04", "2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-10", "2026-10-11", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-17", "2026-10-18", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-24", "2026-10-25", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30"], "monthly_totals_differ": [], "current_reservations": [6, 2, 7, 0, 0, 0, 8, 5, 4, 0, 3, 0, 3, 7, 5, 1, 0, 3, 0, 4, 5, 5, 5, 0, 2, 0, 2, 0, 4, 3], "current_bridal": [3, 2, 2, 0, 0, 0, 4, 1, 2, 0, 1, 0, 2, 4, 4, 1, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 1, 0, 2, 0], "current_fashion": [1, 0, 3, 0, 0, 0, 4, 2, 2, 0, 0, 0, 0, 3, 1, 0, 0, 2, 0, 2, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1], "current_new_reservations": [3, 0, 2, 3, 2, 3, 1, 2, 1, 1, 2, 1, 2, 3, 7, 3, 3, 1, 3, 2, 1, 4, 3, 1, 4, 2, 4, 6, null, null], "current_new_bridal": [3, 0, 2, 1, 0, 2, 0, 1, 1, 1, 2, 1, 1, 2, 2, 1, 0, 0, 3, 2, 1, 3, 2, 1, 2, 1, 2, 4, null, null], "current_new_fashion": [0, 0, 0, 2, 2, 1, 1, 0, 0, 0, 0, 0, 1, 1, 2, 1, 2, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 2, null, null], "previous_reservations": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], "previous_bridal": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], "previous_fashion": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], "previous_new_reservations": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], "previous_new_bridal": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], "previous_new_fashion": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], "previous_month_reservations": [0, 0, 3, 9, 2, 0, 1, 0, 0, 1, 7, 6, 0, 1, 0, 1, 4, 2, 2, 0, 0, 0, 2, 4, 5, 3, 0, 3, 0, 1], "previous_month_bridal": [0, 0, 3, 4, 1, 0, 0, 0, 0, 0, 3, 2, 0, 1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0], "previous_month_fashion": [0, 0, 0, 2, 1, 0, 1, 0, 0, 1, 4, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0], "previous_month_new_reservations": [2, 3, 3, 3, 7, 1, 3, 0, 2, 3, 2, 0, 2, 4, 4, 0, 2, 3, 4, 0, 3, 1, 0, 2, 3, 2, 4, 2, null, null], "previous_month_new_bridal": [1, 2, 0, 2, 2, 0, 2, 0, 1, 3, 0, 0, 2, 1, 0, 0, 0, 1, 2, 0, 1, 0, 0, 0, 1, 1, 2, 1, null, null], "previous_month_new_fashion": [0, 0, 3, 1, 5, 1, 1, 0, 1, 0, 2, 0, 0, 3, 2, 0, 1, 1, 0, 0, 1, 0, 0, 1, 2, 0, 1, 1, null, null]}, "monthly_cost_trend": {"labels": ["5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月", "1月", "2月", "3月", "4月"], "basis": "kanto", "label": "関東共通 広告費", "source": "monthly_costs.json", "note": "Google・Facebook広告費のみ。共通掲載費は未配賦。関東3店舗共通の費用で、店舗単独の費用ではありません。未取得月は空欄。月途中は集計済み広告費＋当月固定費、暫定額はツールチップに表示。", "current_cost": [8585153, 4473270, 3680901, 4673932, 4751737, 5917078, 5631148, null, null, null, null, null], "current_meta": [{"month": "2026-05", "through": "2026-05-31", "partial": false, "provisional": false}, {"month": "2026-06", "through": "2026-06-30", "partial": false, "provisional": false}, {"month": "2026-07", "through": "2026-07-31", "partial": false, "provisional": false}, {"month": "2026-08", "through": "2026-08-31", "partial": false, "provisional": false}, {"month": "2026-09", "through": "2026-09-30", "partial": false, "provisional": false, "adopted_from_published_report": true, "confirmed_on": "2026-10-20"}, {"month": "2026-10", "through": "2026-10-31", "partial": false, "provisional": false}, {"month": "2026-11", "through": "2026-11-28", "partial": true, "provisional": false, "missing_fixed_fee": false}, null, null, null, null, null], "previous_cost": [3216972, 4247192, 5981891, 5210918, 5451745, 6705975, 7400899, 6462037, 7348124, 3717974, 4133362, 6760546], "previous_meta": [{"month": "2025-05", "through": "2025-05-31", "partial": false, "provisional": false}, {"month": "2025-06", "through": "2025-06-30", "partial": false, "provisional": false}, {"month": "2025-07", "through": "2025-07-31", "partial": false, "provisional": false}, {"month": "2025-08", "through": "2025-08-31", "partial": false, "provisional": false}, {"month": "2025-09", "through": "2025-09-30", "partial": false, "provisional": false}, {"month": "2025-10", "through": "2025-10-31", "partial": false, "provisional": false}, {"month": "2025-11", "through": "2025-11-30", "partial": false, "provisional": false}, {"month": "2025-12", "through": "2025-12-31", "partial": false, "provisional": false}, {"month": "2026-01", "through": "2026-01-31", "partial": false, "provisional": false}, {"month": "2026-02", "through": "2026-02-28", "partial": false, "provisional": false}, {"month": "2026-03", "through": "2026-03-31", "partial": false, "provisional": false}, {"month": "2026-04", "through": "2026-04-30", "partial": false, "provisional": false}]}, "daily_media": {"scope_label": "関東共通（鎌倉・横浜・蔵前合算）", "current_spend": [286235.416806, 243910.650161, 276276.689404, 212297.748939, 177332.84663400002, 181913.383994, 145789.283448, 212401.100598, 169350.48820999998, 163973.975537, 151563.670239, 126286.329195, 154075.312818, 203265.702383, 326956.080266, 253326.384837, 311296.03200300003, 235074.699779, 128335.579116, 130307.185736, 185818.3156, 185405.715701, 214980.905975, 154114.663654, 141130.702036, 222256.171511, 198863.277173, 238609.448148, null, null], "current_bridal": [6, 6, 8, 7, 1, 4, 2, 6, 5, 6, 2, 3, 5, 6, 10, 3, 3, 0, 5, 7, 6, 11, 6, 5, 6, 3, 6, 9, null, null], "previous_spend": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], "previous_bridal": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], "previous_month_spend": [162863.487235, 170326.340784, 221677.97138, 275630.627443, 255073.147977, 233019.917519, 243066.983946, 203291.51071, 180570.03428199998, 217442.697395, 248164.780621, 269639.31191399996, 174622.145732, 168626.542415, 150629.17188500002, 126305.452527, 122846.763645, 183513.869108, 155378.526094, 174354.9598, 165554.939066, 170438.620402, 166885.097174, 187174.409095, 218366.543268, 188753.802348, 161636.235112, 154045.774786, null, null], "previous_month_bridal": [4, 5, 4, 5, 6, 3, 8, 3, 4, 9, 7, 2, 5, 1, 2, 4, 4, 3, 6, 5, 4, 3, 1, 3, 9, 5, 4, 4, null, null]}, "advertising_trend": {"scope_label": "関東共通（鎌倉・横浜・蔵前合算）", "current_spend": [null, null, null, null, null, 5917078.131335, 5631147.759901, null, null, null, null, null], "current_cpa": [null, null, null, null, null, 41090.82035649305, 38307.12761837415, null, null, null, null, null], "previous_spend": [null, null, null, null, null, null, null, null, null, null, null, null], "previous_cpa": [null, null, null, null, null, null, null, null, null, null, null, null]}};
@@ -755,9 +757,6 @@
             function buildTrendConfig(mode, noteId) {
                 const labels = data.monthly_trend.labels;
                 const notes = {
-                    'new_reservations': '※受付日ベース・キャンセル除外',
-                    'reservations': '※予約日ベース',
-                    'bridal_fashion': '※予約日ベース',
                     'sales': '※総売上（ブライダル＋K10＋SV）',
                     'customers': '※総客数（ブライダル＋K10＋SV）',
                     'unit_price': '※総売上 ÷ 総客数',
@@ -767,64 +766,11 @@
                     'fashion_sales': '※K10売上＋SV売上',
                     'fashion_customers': '※K10客数＋SV客数',
                     'fashion_unit_price': '※ファッション売上 ÷ ファッション客数',
-                    'new_bridal_fashion': '※受付日ベース・キャンセル除外',
                     'bridal_cpa': data.bridal_cpa_trend?.note || '※monthly_costs.jsonの月間費用 ÷ 受付日ベースのブライダル予約数'
                 };
                 const noteEl = document.getElementById(noteId);
                 if (noteEl) noteEl.textContent = notes[mode] || '';
 
-                // Bar charts: new_reservations, reservations
-                if (mode === 'new_reservations') {
-                    return {
-                        type: 'bar',
-                        data: { labels, datasets: [
-                            { label: '今期 新規予約数', data: data.new_monthly_trend ? data.new_monthly_trend.current_reservations : [], backgroundColor: '#8b5cf6' },
-                            { label: '前期 新規予約数', data: data.new_monthly_trend ? data.new_monthly_trend.previous_reservations : [], backgroundColor: '#94a3b8' }
-                        ] },
-                        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-                            scales: { y: { beginAtZero: true, title: { display: true, text: '新規予約数 (受付日ベース)' } } } }
-                    };
-                }
-                if (mode === 'reservations') {
-                    return {
-                        type: 'bar',
-                        data: { labels, datasets: [
-                            { label: '今期 予約数', data: data.monthly_trend.current_reservations, backgroundColor: '#3b82f6' },
-                            { label: '前期 予約数', data: data.monthly_trend.previous_reservations, backgroundColor: '#94a3b8' }
-                        ] },
-                        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-                            scales: { y: { beginAtZero: true, title: { display: true, text: '予約数' } } } }
-                    };
-                }
-                // Line charts: bridal_fashion
-                if (mode === 'bridal_fashion') {
-                    return {
-                        type: 'line',
-                        data: { labels, datasets: [
-                            { label: '今期 ブライダル', data: data.monthly_trend.current_bridal, borderColor: '#8b5cf6', backgroundColor: '#8b5cf6', borderWidth: 2, tension: 0.3 },
-                            { label: '前期 ブライダル', data: data.monthly_trend.previous_bridal, borderColor: '#8b5cf6', backgroundColor: 'transparent', borderWidth: 2, borderDash: [5,5], tension: 0.3 },
-                            { label: '今期 ファッション', data: data.monthly_trend.current_fashion, borderColor: '#14b8a6', backgroundColor: '#14b8a6', borderWidth: 2, tension: 0.3 },
-                            { label: '前期 ファッション', data: data.monthly_trend.previous_fashion, borderColor: '#14b8a6', backgroundColor: 'transparent', borderWidth: 2, borderDash: [5,5], tension: 0.3 }
-                        ] },
-                        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-                            scales: { y: { beginAtZero: true, title: { display: true, text: '予約数' } } } }
-                    };
-                }
-                // new_bridal_fashion (受付日ベース)
-                if (mode === 'new_bridal_fashion') {
-                    const nmt = data.new_monthly_trend;
-                    return {
-                        type: 'line',
-                        data: { labels, datasets: [
-                            { label: '今期 ブライダル', data: nmt ? nmt.current_bridal : [], borderColor: '#8b5cf6', backgroundColor: '#8b5cf6', borderWidth: 2, tension: 0.3 },
-                            { label: '前期 ブライダル', data: nmt ? nmt.previous_bridal : [], borderColor: '#8b5cf6', backgroundColor: 'transparent', borderWidth: 2, borderDash: [5,5], tension: 0.3 },
-                            { label: '今期 ファッション', data: nmt ? nmt.current_fashion : [], borderColor: '#14b8a6', backgroundColor: '#14b8a6', borderWidth: 2, tension: 0.3 },
-                            { label: '前期 ファッション', data: nmt ? nmt.previous_fashion : [], borderColor: '#14b8a6', backgroundColor: 'transparent', borderWidth: 2, borderDash: [5,5], tension: 0.3 }
-                        ] },
-                        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-                            scales: { y: { beginAtZero: true, title: { display: true, text: '新規予約数 (受付日ベース)' } } } }
-                    };
-                }
                 // Total / bridal / fashion sales, customers, and unit price
                 const st = data.sales_trend;
                 const pst = data.prev_sales_trend;
@@ -885,8 +831,8 @@
                 KamakuraTrends.init({data, selectorId, noteId, canvasId, initialMode, buildMonthly: buildTrendConfig});
             }
 
-            initTrendChart('trendSelector', 'trendNote', 'unifiedTrendChart', 'new_bridal_fashion');
-            initTrendChart('cpaTrendSelector', 'cpaTrendNote', 'cpaTrendChart', 'ad_cpa');
+            initTrendChart('trendSelector', 'trendNote', 'unifiedTrendChart', 'new_bridal');
+            initTrendChart('cpaTrendSelector', 'cpaTrendNote', 'cpaTrendChart', 'new_fashion');
 
             const ctxDay = document.getElementById('dayTypeShareChart').getContext('2d');
             new Chart(ctxDay, {

@@ -2,7 +2,13 @@
 (function (root) {
     'use strict';
     const mediaModes = ['ad_spend', 'ad_cpa'];
-    const reservationModes = ['new_reservations', 'reservations', 'bridal_fashion', 'new_bridal_fashion'];
+    const reservationSeries = {
+        new_reservations: {label: '新規予約数', color: '#3b82f6', comparisonColor: '#94a3b8'},
+        reservations: {label: '予約数', color: '#3b82f6', comparisonColor: '#94a3b8'},
+        bridal: {label: 'ブライダル', color: '#7c3aed', comparisonColor: '#c4b5fd'},
+        fashion: {label: 'ファッション', color: '#0f766e', comparisonColor: '#5eead4'}
+    };
+    const reservationModes = ['new_reservations', 'reservations', 'bridal_fashion', 'new_bridal', 'new_fashion'];
     const shortDate = value => value.slice(5).replace('-', '/');
 
     function buckets(daily, period) {
@@ -13,6 +19,36 @@
             groups[groups.length - 1].push(index);
         });
         return groups;
+    }
+
+    function reservationDatasets(mode, currentLabel, previousLabel, readValues) {
+        const keys = mode === 'bridal_fashion' ? ['bridal', 'fashion'] : [mode];
+        return keys.flatMap(key => {
+            const category = key === 'new_bridal' || key === 'new_fashion';
+            const metric = reservationSeries[category ? key.slice(4) : key];
+            const label = category ? metric.label + ' 新規予約数' : metric.label;
+            return [
+                {label: currentLabel + ' ' + label, data: readValues(key, true), backgroundColor: metric.color},
+                {label: previousLabel + ' ' + label, data: readValues(key, false), backgroundColor: metric.comparisonColor}
+            ];
+        });
+    }
+
+    function buildMonthlyReservationConfig(data, mode) {
+        const accepted = mode.startsWith('new_');
+        const trend = accepted ? data.new_monthly_trend : data.monthly_trend;
+        const datasets = reservationDatasets(mode, '今期', '前期', (key, current) => {
+            const field = (current ? 'current_' : 'previous_') + key.replace(/^new_/, '');
+            return trend?.[field] ?? [];
+        });
+        return {
+            type: 'bar',
+            data: {labels: data.monthly_trend.labels, datasets},
+            options: {
+                responsive: true, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false},
+                scales: {y: {beginAtZero: true, ticks: {precision: 0}, title: {display: true, text: accepted ? '新規予約数（受付日ベース）' : '予約数（予約日ベース）'}}}
+            }
+        };
     }
 
     function buildIntervalConfig(daily, period, mode, comparison = 'yoy') {
@@ -30,28 +66,18 @@
             let label = shortDate(start) + (start === end ? '' : '〜' + shortDate(end));
             if (accepted && !observed.length) label += '（未集計）';
             else if (partial) label += '（途中）';
-            return {indices, label, start, end, observedEnd, partial};
+            return {indices: observed, label, start, end, observedEnd, partial};
         });
         const total = (key, indices) => {
             const values = indices.map(i => daily[key][i]);
             return values.every(v => v === null) ? null : values.reduce((sum, v) => sum + (v ?? 0), 0);
         };
-        const split = mode.endsWith('bridal_fashion');
-        const metrics = split ? [
-            {key: accepted ? 'new_bridal' : 'bridal', label: 'ブライダル', color: '#8b5cf6'},
-            {key: accepted ? 'new_fashion' : 'fashion', label: 'ファッション', color: '#14b8a6'}
-        ] : [{key: mode, label: accepted ? '新規予約数' : '予約数', color: '#3b82f6'}];
-        const datasets = metrics.flatMap(metric => ['current', comparisonPrefix].map(prefix => ({
-            label: (prefix === 'current' ? '当月 ' : comparisonLabel + '同期間 ') + metric.label,
-            data: ranges.map(range => total(prefix + '_' + metric.key, range.indices)),
-            borderColor: prefix !== 'current' && !split ? '#94a3b8' : metric.color,
-            backgroundColor: metric.color,
-            borderDash: prefix !== 'current' ? [5, 5] : [],
-            borderWidth: 2, pointRadius: period === 'daily' ? 2 : 4,
-            tension: 0, spanGaps: false
-        })));
+        const datasets = reservationDatasets(mode, '当月', comparisonLabel + '同期間', (key, current) => {
+            const field = (current ? 'current' : comparisonPrefix) + '_' + key;
+            return ranges.map(range => total(field, range.indices));
+        });
         return {
-            type: 'line',
+            type: 'bar',
             data: {labels: ranges.map(range => range.label), datasets},
             options: {
                 responsive: true, maintainAspectRatio: false, animation: false,
@@ -156,7 +182,7 @@
             const period = periodSelector.value;
             const isMonthly = period === 'monthly';
             const unit = {monthly: '月次', daily: '日次', weekly: '週次'}[period];
-            title.textContent = unit + '推移';
+
             options.forEach(({option, disabled, text}) => {
                 const isMedia = mediaModes.includes(option.value);
                 const monthlyOnly = !reservationModes.includes(option.value) && !isMedia;
@@ -170,7 +196,11 @@
                 config = buildMediaConfig(data, period, mode, comparisonSelector?.value === 'mom' ? 'mom' : 'yoy');
                 note.textContent = (data.daily_media?.scope_label || data.advertising_trend?.scope_label || '') + ' ／ Google＋Meta。固定掲載費を除く。CPAは同期間の広告費合計 ÷ 受付日基準・キャンセル除外のブライダル予約数。全流入を含み広告帰属を示しません。週次CPAは日次CPAの平均ではなく期間合計から計算。未取得の比較値は空欄。' + (isMonthly ? ' ' + (data.meta?.monthly_history_note || '') : ' 集計は' + data.daily_trend.accepted_through + 'まで。');
             } else if (isMonthly) {
-                if (mode === 'monthly_cost') {
+                if (reservationModes.includes(mode)) {
+                    config = buildMonthlyReservationConfig(data, mode);
+                    note.textContent = mode.startsWith('new_') ? '受付日ベース・キャンセル除外。'
+                        : mode === 'reservations' ? '予約日ベース・キャンセル込み。' : '予約日ベース・キャンセル除外。';
+                } else if (mode === 'monthly_cost') {
                     config = buildCostConfig(data.monthly_cost_trend);
                     note.textContent = data.monthly_cost_trend.label + ' ／ ' + data.monthly_cost_trend.note;
                     data.monthly_cost_trend.current_meta.filter(meta => meta?.partial).forEach(meta => {
@@ -178,6 +208,14 @@
                     });
                 } else {
                     config = buildMonthly(mode, noteId);
+                    if (/^(?:bridal_|fashion_)?customers$/.test(mode)) {
+                        config.type = 'bar';
+                        config.data.datasets.forEach((dataset, index) => {
+                            dataset.backgroundColor = index === 0 ? dataset.borderColor : '#94a3b8';
+                            dataset.borderWidth = 0;
+                        });
+                        config.options.scales.y.ticks = {precision: 0};
+                    }
                     if (/^(?:(?:bridal|fashion)_)?(?:sales|customers|unit_price)$/.test(mode)) {
                         note.textContent = '売上・客数・客単価は出納帳を優先します。全コースを確認できた月はペアリングを含む総計、出納帳が不足する月は従来の集計値です。未取得の内訳は空欄です。';
                     } else if (mode === 'bridal_cpa') {
@@ -203,7 +241,8 @@
                 if (daily.monthly_totals_differ?.includes(mode)) note.textContent += '日次・週次は取得時点の予約履歴による再集計です。保存済みの月次集計とは合計が異なります。';
                 if (comparison !== 'mom' && daily.previous_reservations.every(v => v === null)) note.textContent += '前年同月は開業前のため比較なし。';
             }
-            canvas.setAttribute('aria-label', title.textContent + '：' + selector.selectedOptions[0].textContent + (isMonthly ? '' : '（比較：' + (comparisonSelector?.value === 'mom' ? '前月' : '前年同月') + '）'));
+            title.textContent = selector.selectedOptions[0].textContent;
+            canvas.setAttribute('aria-label', title.textContent + '（' + unit + '）' + (isMonthly ? '' : '（比較：' + (comparisonSelector?.value === 'mom' ? '前月' : '前年同月') + '）'));
             if (chart) chart.destroy();
             chart = new root.Chart(canvas.getContext('2d'), config);
         }
@@ -224,6 +263,6 @@
         selector.addEventListener('change', render);
         render();
     }
-    root.KamakuraTrends = {init, buckets, buildIntervalConfig, buildCostConfig, buildMediaConfig};
+    root.KamakuraTrends = {init, buckets, buildMonthlyReservationConfig, buildIntervalConfig, buildCostConfig, buildMediaConfig};
     if (typeof module !== 'undefined' && module.exports) module.exports = root.KamakuraTrends;
 })(typeof window !== 'undefined' ? window : globalThis);
