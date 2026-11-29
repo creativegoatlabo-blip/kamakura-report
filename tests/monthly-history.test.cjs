@@ -26,16 +26,23 @@ test('all chart series use exactly twelve fiscal months and retain missing value
             }
         }
         if (d.daily_trend.month >= '2026-05') {
-            for (const key of ['monthly_trend', 'new_monthly_trend']) {
-                for (const [name, values] of Object.entries(d[key])) {
-                    if (name.startsWith('current_')) assert.ok(values.slice(7).every(v => v === null), filename + ':' + name);
-                }
+            for (const [name, values] of Object.entries(d.new_monthly_trend)) {
+                if (name.startsWith('current_')) assert.ok(values.slice(7).every(v => v === null), filename + ':received:' + name);
             }
             const acquired = filename.startsWith('kamakura_') ? 27063362 : filename.startsWith('yokohama_') ? 7249990 : filename.startsWith('kuramae_') ? 7459396 : filename.startsWith('all_') ? 45602288 : 3829540;
             assert.equal(d.sales_trend.sales[5], acquired, filename + ': October verified ledger coverage');
             assert.ok(d.sales_trend.sales.slice(6).every(v => v === null), filename + ': future sales remain unavailable');
         }
     }
+});
+
+test('October archive shows already accepted visits in later months from the November 30 ledger', () => {
+    const booked = read('all_course_report_2026_10.html').monthly_trend;
+    assert.deepEqual(booked.labels.slice(7, 10), ['12月', '1月', '2月']);
+    assert.deepEqual(booked.current_reservations.slice(7), [223, 23, 1, null, null]);
+    assert.deepEqual(booked.current_cancels.slice(7), [21, 3, 1, null, null]);
+    assert.deepEqual(booked.current_bridal.slice(7), [74, 15, 0, null, null]);
+    assert.deepEqual(booked.current_fashion.slice(7), [118, 5, 0, null, null]);
 });
 
 test('monthly reservation charts reconcile to the existing day-level snapshot for every report', () => {

@@ -222,7 +222,9 @@
                         note.textContent = data.bridal_cpa_trend.note;
                     }
                 }
-                if (data.meta?.monthly_history_note) note.textContent += ' ' + data.meta.monthly_history_note;
+                const historyNote = (mode === 'reservations' || mode === 'bridal_fashion') && data.meta?.booked_ahead_note
+                    ? data.meta.booked_ahead_note : data.meta?.monthly_history_note;
+                if (historyNote) note.textContent += ' ' + historyNote;
             } else {
                 const comparison = comparisonSelector?.value === 'mom' ? 'mom' : 'yoy';
                 const comparisonLabel = comparison === 'mom' ? '前月' : '前年';
