@@ -5,7 +5,7 @@ test('published follow-up denominators, rates, maturity and store totals agree',
  for(const month of ['10','11']){
   const reports=stems.map(s=>read(s,month)),all=reports[0].data;
   for(const {html,data} of reports){
-   assert.equal(data.cutoff,month==='10'?'2026-10-31':'2026-11-28');assert.equal(data.cohort_start,'2026-07-01');assert.equal((html.match(/id="visitFollowupSection"/g)||[]).length,1);
+   assert.equal(data.cutoff,month==='10'?'2026-10-31':'2026-11-29');assert.equal(data.cohort_start,'2026-07-01');assert.equal((html.match(/id="visitFollowupSection"/g)||[]).length,1);
    assert.match(html,/追跡期間が異なります/);assert.match(html,/見学予定日ベース・実来店確認ではありません/);
    for(const row of data.months)for(const days of [30,90]){const v=row['days_'+days];assert.equal(v.eligible+v.pending,row.total_groups);assert.ok(v.converted<=v.eligible);assert.equal(v.rate,v.eligible?Math.round(v.converted/v.eligible*1000)/10:null);assert.equal(v.status,row.total_groups===0?'no_cohort':v.pending?'tracking':'complete');}
   }
@@ -17,5 +17,5 @@ test('published follow-up denominators, rates, maturity and store totals agree',
 });
 test('latest and November archive follow-up sections match and historical WEB orders remain intact',()=>{
  for(const stem of stems){const latest=fs.readFileSync(stem+'.html','utf8'),archive=fs.readFileSync(stem+'_2026_11.html','utf8');assert.equal(latest.match(/<!-- visit-followup:start -->.*?<!-- visit-followup:end -->/s)[0],archive.match(/<!-- visit-followup:start -->.*?<!-- visit-followup:end -->/s)[0]);}
- const latest=fs.readFileSync('all_course_report.html','utf8');const web=JSON.parse(latest.match(/id="webOrdersData">(.*?)<\/script>/s)[1]);assert.equal(web.through,'2026-11-28');assert.equal(web.confirmed,0);assert.equal(web.statuses['入金待ち'],1);assert.equal(web.total,1);assert.equal(web.observed_on,'2026-11-29');
+ const latest=fs.readFileSync('all_course_report.html','utf8');const web=JSON.parse(latest.match(/id="webOrdersData">(.*?)<\/script>/s)[1]);assert.equal(web.through,'2026-11-30');assert.equal(web.confirmed,0);assert.equal(web.statuses['入金待ち'],1);assert.equal(web.total,1);assert.equal(web.observed_on,'2026-11-30');
 });

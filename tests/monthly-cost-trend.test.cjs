@@ -15,7 +15,7 @@ test('every report offers monthly cost in both selectors with a twelve-month ser
 test('October uses the latest snapshot, September uses the approved published value, and forecast months are not zero',()=>{
  const t=read('all_course_report').monthly_cost_trend;
  assert.equal(t.current_cost[5],7606041);
- assert.equal(t.current_cost[6],7731617);assert.equal(t.current_meta[6].provisional,true);assert.equal(t.current_meta[6].through,'2026-11-28');
+ assert.equal(t.current_cost[6],8142129);assert.equal(t.current_meta[6].provisional,true);assert.equal(t.current_meta[6].through,'2026-11-30');
  assert.equal(t.current_cost[4],6271551);
  assert.equal(t.current_meta[4].adopted_from_published_report,true);
  assert.ok(t.current_cost.slice(7).every(v=>v===null));

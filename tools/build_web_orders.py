@@ -34,6 +34,8 @@ def render(source, month):
     observed_on = current.get('observed_on', source['observed_on'])
     partial = int(through[-2:]) != calendar.monthrange(y, m)[1]
     period = f'{m}月1〜{int(through[-2:])}日受付分' + ('（月途中）' if partial else '')
+    if current.get('through_time'):
+        period = f'{m}月1〜{int(through[-2:])}日 {current["through_time"]} 時点の受付分'
     cards = [('有効受付（製作中・納品済み）', f'{s["confirmed"]}件'),
              ('見積中', f'{s["statuses"]["見積中"]}件'),
              ('キャンセル', f'{s["statuses"]["キャンセル"]}件'), ('WEBオーダー売上', '未取得')]
@@ -51,7 +53,11 @@ def render(source, month):
         if key > month:
             continue
         v = summarize(entry)
-        label = key.replace('-', '/') + (f'（{int(entry["through"][-2:])}日まで）' if key == '2026-11' else '')
+        label = key.replace('-', '/')
+        if entry.get('through_time'):
+            label += f'（{int(entry["through"][-2:])}日 {entry["through_time"]} 時点）'
+        elif key == '2026-11':
+            label += f'（{int(entry["through"][-2:])}日まで）'
         values = [v['confirmed'], v['confirmed'] - v['by_type']['プロポーズ'], v['by_type']['プロポーズ'], v['statuses']['見積中'], v['statuses']['キャンセル']]
         if show_pending:
             values.insert(-1, v['statuses']['入金待ち'])
