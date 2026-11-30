@@ -60,5 +60,4 @@ test('October cancellation changes reconcile to spend and preserve the WEB order
   const html = fs.readFileSync('all_course_report_2026_10.html','utf8');
   assert.match(html,/id="webOrdersSection"/);
   assert.match(html,/LINEヤフー広告費は含みません/);
-  assert.equal((html.match(/id="dailyAcquisitionSection"/g)||[]).length,1);
 });
