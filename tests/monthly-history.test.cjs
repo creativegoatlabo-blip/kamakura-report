@@ -36,13 +36,13 @@ test('all chart series use exactly twelve fiscal months and retain missing value
     }
 });
 
-test('October archive shows already accepted visits in later months from the November 30 ledger', () => {
+test('October archive shows already accepted visits in later months from the closed November ledger', () => {
     const booked = read('all_course_report_2026_10.html').monthly_trend;
     assert.deepEqual(booked.labels.slice(7, 10), ['12月', '1月', '2月']);
-    assert.deepEqual(booked.current_reservations.slice(7), [223, 23, 1, null, null]);
-    assert.deepEqual(booked.current_cancels.slice(7), [21, 3, 1, null, null]);
-    assert.deepEqual(booked.current_bridal.slice(7), [74, 15, 0, null, null]);
-    assert.deepEqual(booked.current_fashion.slice(7), [118, 5, 0, null, null]);
+    assert.deepEqual(booked.current_reservations.slice(7), [229, 26, 1, null, null]);
+    assert.deepEqual(booked.current_cancels.slice(7), [22, 3, 1, null, null]);
+    assert.deepEqual(booked.current_bridal.slice(7), [77, 18, 0, null, null]);
+    assert.deepEqual(booked.current_fashion.slice(7), [120, 5, 0, null, null]);
 });
 
 test('monthly reservation charts reconcile to the existing day-level snapshot for every report', () => {

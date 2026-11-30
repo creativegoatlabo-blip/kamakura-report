@@ -17,5 +17,5 @@ test('published follow-up denominators, rates, maturity and store totals agree',
 });
 test('latest and November archive follow-up sections match and historical WEB orders remain intact',()=>{
  for(const stem of stems){const latest=fs.readFileSync(stem+'.html','utf8'),archive=fs.readFileSync(stem+'_2026_11.html','utf8');assert.equal(latest.match(/<!-- visit-followup:start -->.*?<!-- visit-followup:end -->/s)[0],archive.match(/<!-- visit-followup:start -->.*?<!-- visit-followup:end -->/s)[0]);}
- const latest=fs.readFileSync('all_course_report.html','utf8');const web=JSON.parse(latest.match(/id="webOrdersData">(.*?)<\/script>/s)[1]);assert.equal(web.through,'2026-11-30');assert.equal(web.confirmed,0);assert.equal(web.statuses['入金待ち'],1);assert.equal(web.total,1);assert.equal(web.observed_on,'2026-11-30');
+ const latest=fs.readFileSync('all_course_report.html','utf8');const web=JSON.parse(latest.match(/id="webOrdersData">(.*?)<\/script>/s)[1]);assert.equal(web.through,'2026-11-30');assert.equal(web.confirmed,0);assert.equal(web.statuses['入金待ち'],1);assert.equal(web.total,1);assert.equal(web.observed_on,'2026-12-01');
 });

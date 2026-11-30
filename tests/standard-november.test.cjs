@@ -10,7 +10,7 @@ test('the standard latest URLs are November and keep October archives',()=>{
   assert.match(html,/<h1[^>]*>2026年11月/);assert.match(html,/<option value="ad_spend">/);assert.match(html,/<option value="ad_cpa">/);
   assert.equal(d.new_monthly_trend.current_reservations[6],sum(d.daily_trend.current_new_reservations));
  }
- const all=read('all_course_report.html');assert.equal(all.cost_roas.cost,8142129);assert.equal(all.cost_roas.cpa,48755);assert.equal(all.new_monthly_trend.current_bridal[6],167);assert.equal(all.new_monthly_trend.current_reservations[6],426);
+ const all=read('all_course_report.html');assert.equal(all.cost_roas.cost,8310920);assert.equal(all.cost_roas.cpa,48040);assert.equal(all.new_monthly_trend.current_bridal[6],173);assert.equal(all.new_monthly_trend.current_reservations[6],433);
 });
 test('weekly CPA uses total spend divided by total bookings and excludes unobserved days',()=>{
  const d=read('all_course_report.html');
@@ -22,7 +22,7 @@ test('weekly CPA uses total spend divided by total bookings and excludes unobser
  const zero=structuredClone(d);zero.daily_media.current_bridal[0]=0;assert.equal(buildMediaConfig(zero,'daily','ad_cpa').data.datasets[0].data[0],null);
 });
 test('regional CPA uses all three Kanto stores without allocating spend to individual stores',()=>{
- const d=read('kamakura_course_report.html'),y=read('yokohama_course_report.html'),k=read('kuramae_course_report.html');assert.deepEqual(d.daily_media,y.daily_media);assert.deepEqual(d.daily_media,k.daily_media);assert.equal(sum(d.daily_media.current_bridal),154);
+ const d=read('kamakura_course_report.html'),y=read('yokohama_course_report.html'),k=read('kuramae_course_report.html');assert.deepEqual(d.daily_media,y.daily_media);assert.deepEqual(d.daily_media,k.daily_media);assert.equal(sum(d.daily_media.current_bridal),160);
  assert.equal(sum(read('all_course_report.html').daily_media.current_bridal),sum(d.daily_media.current_bridal)+sum(read('course_report.html').daily_media.current_bridal));
 });
 test('monthly reports omit the daily acquisition table and preserve month and store navigation',()=>{
