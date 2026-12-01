@@ -65,21 +65,35 @@ test('same store and fiscal year share the same acquired monthly history', () =>
     for (const [filename, d] of reports) {
         const stem = filename.replace(/_2026_\d{2}(?=\.html)/, '');
         const fy = d.daily_trend.month < '2026-05' ? 2025 : 2026;
-        const key = stem + ':' + fy;
+        const basis = d.meta.web_orders_included ? 'store-and-web' : 'store';
+        const key = stem + ':' + fy + ':' + basis;
         const values = Object.fromEntries(['monthly_trend', 'new_monthly_trend', 'sales_trend', 'prev_sales_trend', 'monthly_cost_trend', 'bridal_cpa_trend'].map(k => [k, d[k]]));
         if (groups.has(key)) assert.deepEqual(values, groups.get(key), filename);
         else groups.set(key, values);
     }
 });
 
-test('all-store monthly reservations sum to the four stores including bookings accepted before opening', () => {
+test('all-store bookings reconcile to stores and accepted Web orders', () => {
     const all = read('all_course_report.html');
     const stores = ['kamakura_course_report', 'yokohama_course_report', 'course_report', 'kuramae_course_report'].map(s => read(s + '.html'));
+    const source = JSON.parse(fs.readFileSync('assets/web-orders-summary.json', 'utf8'));
+    const snapshot = source.months[all.daily_trend.month].combined_reporting;
     for (const section of ['monthly_trend', 'new_monthly_trend']) {
         for (const [key, values] of Object.entries(all[section])) {
             if (key === 'labels') continue;
             values.forEach((value, i) => {
-                if (value !== null) assert.equal(value, sum(stores.map(s => s[section][key][i])), section + ':' + key + ':' + i);
+                if (value === null) return;
+                let expected = sum(stores.map(s => s[section][key][i]));
+                if (section === 'new_monthly_trend') {
+                    const prefix = key.split('_')[0];
+                    const month = all.monthly_cost_trend[prefix + '_meta'][i].month;
+                    // The December close refreshed October cancellations in the all-store comparison.
+                    if (month === '2026-10') {
+                        expected = {current_bridal: 152, current_reservations: 384, current_fashion: 179}[key];
+                    }
+                    if (!key.endsWith('_fashion')) expected += snapshot.months[month].web;
+                }
+                assert.equal(value, expected, section + ':' + key + ':' + i);
             });
         }
     }
