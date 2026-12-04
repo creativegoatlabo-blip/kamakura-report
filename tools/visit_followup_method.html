@@ -1,0 +1,65 @@
+<style>
+  .followup-method{margin:0 0 20px;padding:clamp(12px,2vw,20px);background:#f8fafc;border:1px solid #dce5ee;border-radius:12px;color:#1e293b}
+  .followup-method figcaption{margin-bottom:12px;font-size:1.125rem;font-weight:700}
+  .followup-method-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:12px}
+  .followup-method-panel{min-width:0;padding:12px 14px;background:#fff;border-radius:8px}
+  .followup-method-denominator{--series:#0369a1}
+  .followup-method-numerator{--series:#0f766e}
+  .followup-method-panel h3{margin:0 0 4px;color:var(--series);font-weight:700}
+  .followup-method-panel p{margin:0 0 12px;font-size:.875rem;line-height:1.6}
+  .followup-method-axis,.followup-method-range{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
+  .followup-method-axis{margin:0 0 6px;color:#475569;font-size:.75rem}
+  .followup-method-range{font-size:.8125rem}
+  .followup-method-track{height:7px;margin:4px 0 8px;border-radius:7px;background:#e2e8f0}
+  .followup-method-track i{display:block;width:var(--length);height:100%;border-radius:inherit;background:var(--series)}
+  .followup-method-examples{width:100%;margin-top:12px;border-collapse:collapse;font-size:.875rem;line-height:1.5;text-align:left}
+  .followup-method-examples caption{padding:0 0 4px;font-weight:700;text-align:left}
+  .followup-method-examples th,.followup-method-examples td{padding:5px 4px;border-bottom:1px solid #e2e8f0}
+  .followup-method-examples th[scope="row"]{font-weight:500}
+  .followup-method-examples td,.followup-method-examples th[scope="col"]:not(:first-child){white-space:nowrap}
+  .followup-method-examples span{display:block;color:#475569;font-size:.75rem}
+  .followup-stores{margin-top:24px;padding-top:18px;border-top:1px solid #e5e7eb}
+  .followup-stores-filter:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .followup-stores-filter select{padding:5px 9px;background:#fff;border:1px solid #94a3b8;border-radius:6px;color:#1e293b}
+  .followup-stores table{width:100%;border-collapse:collapse;font-size:.875rem;font-variant-numeric:tabular-nums}
+  .followup-stores caption{padding:0 0 5px;font-weight:700;text-align:left}
+  .followup-stores thead{background:#f0fdfa}
+  .followup-stores th,.followup-stores td{padding:8px 4px;border-bottom:1px solid #e5e7eb;text-align:left}
+  .followup-stores tbody th{font-weight:600}
+  .followup-stores .followup-store-counts,.followup-stores .followup-store-status{display:block;color:#475569;font-size:.75rem}
+  .followup-stores .followup-rate{font-size:1rem}
+  .followup-stores [data-followup-month]+[data-followup-month]{margin-top:12px}
+  .followup-stores [data-followup-month][hidden]{display:none}
+</style>
+<figure class="followup-method" aria-labelledby="visitFollowupMethodTitle">
+  <figcaption id="visitFollowupMethodTitle">分母・分子の数え方</figcaption>
+  <div class="followup-method-panels">
+    <div class="followup-method-panel followup-method-denominator">
+      <h3>分母に入る組</h3>
+      <p>締切までに見学予定日から30日・90日が経過した組。ブライダル未予約の組も含みます。</p>
+      <div class="followup-method-axis"><span>集計開始 $start_label</span><span>締切 $cutoff_label</span></div>
+      <div class="followup-method-range"><b>30日率</b><span>$days_30_range</span></div>
+      <div class="followup-method-track" aria-hidden="true"><i style="--length: $days_30_length"></i></div>
+      <div class="followup-method-range"><b>90日率</b><span>$days_90_range</span></div>
+      <div class="followup-method-track" aria-hidden="true"><i style="--length: $days_90_length"></i></div>
+    </div>
+    <div class="followup-method-panel followup-method-numerator">
+      <h3>分子に入る組</h3>
+      <p>分母のうち、見学当日から30日目・90日目までにブライダル予約を受け付けた組。</p>
+      <div class="followup-method-axis"><span>0日（見学当日）</span><span>90日後</span></div>
+      <div class="followup-method-range"><b>30日率</b><span>見学当日〜30日後</span></div>
+      <div class="followup-method-track" aria-hidden="true"><i style="--length: 33.3333%"></i></div>
+      <div class="followup-method-range"><b>90日率</b><span>見学当日〜90日後</span></div>
+      <div class="followup-method-track" aria-hidden="true"><i style="--length: 100%"></i></div>
+    </div>
+  </div>
+  <table class="followup-method-examples">
+    <caption>3組で見る集計例</caption>
+    <thead><tr><th scope="col">見学組の例</th><th scope="col">30日率</th><th scope="col">90日率</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">45日後に予約<span>締切時点で90日以上経過</span></th><td>分母のみ</td><td>分母と分子</td></tr>
+      <tr><th scope="row">未予約<span>締切時点で90日以上経過</span></th><td>分母のみ</td><td>分母のみ</td></tr>
+      <tr><th scope="row">5日後に予約<span>締切時点で20日経過</span></th><td>対象外<span>追跡中</span></td><td>対象外<span>追跡中</span></td></tr>
+    </tbody>
+  </table>
+</figure>

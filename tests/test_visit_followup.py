@@ -56,7 +56,7 @@ class FollowupTests(unittest.TestCase):
   r=v.calculate_followup([visit(1,'2026-10-31'),bridal(2,'2026-11-01')],'2026-11-05');html=v.render_followup(r)
   self.assertIn('追跡中・暫定',html);self.assertIn('>—</td>',html)
   payload=json.loads(re.search(r'id="visitFollowupData">(.*?)</script>',html)[1]);self.assertIsNone(payload['months'][3]['days_30']['rate'])
-  self.assertIn('見学予定日ベース・実来店確認ではありません',html)
+  self.assertIn('予約管理に登録された見学予定日で集計',html)
  def test_ninety_days_finished_for_july_by_october_end(self):
   r=metric([visit(1,'2026-07-31'),bridal(2,'2026-10-29')],'2026-10-31',90)
   self.assertEqual(r,dict(eligible=1,converted=1,pending=0,rate=100.,status='complete'))

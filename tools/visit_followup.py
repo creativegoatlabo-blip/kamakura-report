@@ -9,6 +9,7 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from statistics import median
+from string import Template
 
 
 START = "<!-- visit-bridal-conversion:start -->"
@@ -252,34 +253,134 @@ def validate_followup(result):
                 assert row[f'days_{days}'][key]==sum(s['months'][i][f'days_{days}'][key] for s in result['stores'].values())
 
 
+def format_window(window):
+    status = window['status']
+    label = {'no_cohort':'対象なし','tracking':'追跡中・暫定','complete':'追跡完了・確定'}[status]
+    quality = window.get('quality')
+    if quality == 'unverified':
+        label = ('追跡中・暫定／' if window['pending'] else '') + '取消時点未確認'
+    elif quality == 'reference':
+        label = {'complete':'追跡完了・参考値','tracking':'追跡中・暫定（参考）','no_cohort':'対象なし'}[status]
+    uncertain = set(window.get('uncertain_fields', ['rate','converted','eligible','pending'] if quality == 'unverified' else []))
+    rate = '—' if window['rate'] is None or 'rate' in uncertain else f'{window["rate"]:.1f}%'
+    counts = ['—' if key in uncertain else str(window[key]) for key in ('converted', 'eligible', 'pending')]
+    return (rate, *counts, label)
+
+
+def format_total(row):
+    return '—' if row.get('display_total', row['total_groups']) is None else f'{row["total_groups"]}組'
+
+
+def render_method(result):
+    start, cutoff = parse_date(result['cohort_start']), parse_date(result['cutoff'])
+
+    def date_label(day):
+        return f'{day.month}/{day.day}' if start.year == cutoff.year else day.strftime('%Y/%m/%d')
+
+    values = {'start_label': date_label(start), 'cutoff_label': date_label(cutoff)}
+    for days in (30, 90):
+        last = cutoff - timedelta(days=days)
+        values[f'days_{days}_range'] = '対象なし'
+        values[f'days_{days}_length'] = '0%'
+        if last >= start:
+            values[f'days_{days}_range'] = date_label(start) if last == start else f'{date_label(start)}〜{date_label(last)}'
+            percentage = 100 * (last - start).days / (cutoff - start).days
+            values[f'days_{days}_length'] = f'{percentage:.4f}%' if percentage else '7px'
+    template = Path(__file__).with_name('visit_followup_method.html').read_text(encoding='utf-8')
+    return Template(template).substitute(values).strip()
+
+
+def render_store_comparison(result):
+    months = result['all']['months'][::-1]
+    if not months:
+        return ''
+    default = next(
+        (month['month'] for days in (90, 30) for month in months if month[f'days_{days}']['status'] == 'complete'),
+        months[0]['month'],
+    )
+    options = []
+    tables = []
+    for index, month in enumerate(months):
+        key = month['month']
+        year, number = key.split('-')
+        label = f'{year}年{int(number)}月'
+        selected = ' selected' if key == default else ''
+        options.append(f'<option value="{key}"{selected}>{label}見学分</option>')
+        rows = []
+        for name, stats in result['stores'].items():
+            row = stats['months'][-1 - index]
+            cells = [f'<th scope="row">{html.escape(name)}</th>', f'<td>{format_total(row)}</td>']
+            for days in (30, 90):
+                rate, num, den, pending, status = format_window(row[f'days_{days}'])
+                tracking = f'（{pending}組追跡中）' if pending not in ('0', '—') else ''
+                cells.append(
+                    f'<td><strong class="followup-rate">{rate}</strong>'
+                    f'<span class="followup-store-counts">{num} / {den}組</span>'
+                    f'<span class="followup-store-status">{status}{tracking}</span></td>'
+                )
+            rows.append('<tr>' + ''.join(cells) + '</tr>')
+        tables.append(f'''<div data-followup-month="{key}">
+<table><caption>{label}の見学分</caption>
+<thead><tr><th scope="col">見学店舗</th><th scope="col">見学組数</th><th scope="col">30日以内</th><th scope="col">90日以内</th></tr></thead>
+<tbody>{''.join(rows)}</tbody></table></div>''')
+
+    return f'''<section class="followup-stores" aria-labelledby="visitFollowupStoresTitle">
+<h3 id="visitFollowupStoresTitle" class="text-xl font-bold text-gray-800 mb-2">店舗別の30日・90日ブライダル予約率</h3>
+<p class="text-sm text-gray-600 mb-3">最初に見学した店舗で集計します。他店舗でのブライダル予約も含みます。</p>
+<div class="followup-stores-filter" hidden><label for="visitFollowupMonth">見学月</label>
+<select id="visitFollowupMonth" aria-controls="visitFollowupStoreTables">{''.join(options)}</select></div>
+<div id="visitFollowupStoreTables">{''.join(tables)}</div>
+</section>
+<script>
+(() => {{
+    const month = document.getElementById('visitFollowupMonth');
+    const tables = document.querySelectorAll('#visitFollowupStoreTables [data-followup-month]');
+    const showMonth = () => {{
+        for (const table of tables) table.hidden = table.dataset.followupMonth !== month.value;
+    }};
+    month.addEventListener('change', showMonth);
+    showMonth();
+    month.parentElement.hidden = false;
+}})();
+</script>'''
+
+
 def render_followup(result, store='全店'):
     stats=result['all'] if store=='全店' else result['stores'][store]
     rows=[]
     for row in stats['months']:
-        total_label='—' if row.get('display_total',row['total_groups']) is None else str(row['total_groups'])
-        cells=[f'<th scope="row">{row["month"].replace("-","/")}</th>',f'<td>{total_label}組</td>']
+        cells=[f'<th scope="row">{row["month"].replace("-","/")}</th>',f'<td>{format_total(row)}</td>']
         for days in (30,90):
-            v=row[f'days_{days}'];label={'no_cohort':'対象なし','tracking':'追跡中・暫定','complete':'追跡完了・確定'}[v['status']]
-            quality=v.get('quality')
-            if quality=='unverified':label=('追跡中・暫定／' if v['pending'] else '')+'取消時点未確認'
-            elif quality=='reference':label={'complete':'追跡完了・参考値','tracking':'追跡中・暫定（参考）','no_cohort':'対象なし'}[v['status']]
-            uncertain=set(v.get('uncertain_fields',['rate','converted','eligible','pending'] if quality=='unverified' else []))
-            rate='—' if v['rate'] is None or 'rate' in uncertain else f'{v["rate"]:.1f}%'
-            num='—' if 'converted' in uncertain else str(v['converted'])
-            den='—' if 'eligible' in uncertain else str(v['eligible'])
-            pending='—' if 'pending' in uncertain else str(v['pending'])
+            v=row[f'days_{days}']
+            rate, num, den, pending, label = format_window(v)
             cells += [f'<td class="followup-rate">{rate}</td>',f'<td>{num} / {den}組</td>',f'<td>{pending}組</td>',f'<td><span class="followup-status {v["status"]}">{label}</span></td>']
         rows.append('<tr>'+''.join(cells)+'</tr>')
     payload={'cutoff':result['cutoff'],'cohort_start':result['cohort_start'],'store':store,**stats}
     note=result.get('status_note','キャンセルは確認時点の状態。')
+    comparison = render_store_comparison(result) if store == '全店' else ''
     return '''<!-- visit-followup:start -->
 <section id="visitFollowupSection" class="glass-card p-6 mb-8" aria-labelledby="visitFollowupTitle">
 <h2 id="visitFollowupTitle" class="text-2xl font-bold text-gray-800 mb-3">見学月別の30日・90日ブライダル予約率</h2>
-<p class="text-sm text-gray-600 mb-4">集計締切：CUTOFF ／ 見学予定日ベース・実来店確認ではありません。検討期間をそろえるため、30日・90日が経過した組だけをそれぞれの分母・分子に含めます。</p>
+<p class="text-sm text-gray-600 mb-4">集計締切 CUTOFF ／ 予約管理に登録された見学予定日で集計</p>
+METHOD
 <div class="overflow-x-auto"><table class="followup-table"><thead><tr><th rowspan="2" scope="col">見学月</th><th rowspan="2" scope="col">見学組数</th><th colspan="4" scope="colgroup">30日以内（0〜30日）</th><th colspan="4" scope="colgroup">90日以内（0〜90日）</th></tr><tr>HEADERS</tr></thead><tbody>ROWS</tbody></table></div>
-<p class="text-xs text-gray-600 mt-4">「転換 / 対象」は、所定の日数を経過した対象組数と、そのうち期間内にブライダル予約を受け付けた組数です。未経過の組は予約済みでも両方から除外します。対象0組の率は「—」。未完了が残る月は「追跡中・暫定」、月全体の追跡が完了した場合のみ確定として扱います。</p>
-<p class="text-xs text-gray-600 mt-2">対象は結婚指輪・3本制作・婚約指輪・ダイヤモンドプロポーズの4コース。転換日は制作予定日ではなく予約受付日、見学当日は0日です。見学前の受付は除外します。START以降の照合対象期間内で同一組の最初の見学月・見学店舗へ帰属し、店舗横断の予約と代表者・同伴者の完全一致照合を含みます。重複組は1組として数えます。照合対象期間が異なるため、直近3か月の速報とは月別母数が異なる場合があります。</p>
+<p class="text-xs text-gray-600 mt-4">「転換 / 対象」は分子 / 分母です。対象が0組のときは「—」、未経過の組が残る月は「追跡中・暫定」と表示します。</p>
+<p class="text-xs text-gray-600 mt-2">対象は結婚指輪・3本制作・婚約指輪・ダイヤモンドプロポーズの4コースです。予約受付日で判定し、見学前の受付とキャンセル済みの見学・ブライダル予約を除外します。START以降の照合対象期間内で同じ組は最初の見学月・店舗に1組として計上します。</p>
 <p class="text-xs text-gray-600 mt-2">STATUSNOTE</p>
+COMPARISON
 </section><style>.followup-table{width:100%;min-width:1000px;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.followup-table th,.followup-table td{padding:12px 10px;border-bottom:1px solid #e5e7eb;text-align:right;white-space:nowrap}.followup-table th:first-child{text-align:left}.followup-table thead{background:#f0fdfa}.followup-table thead th[colspan]{text-align:center}.followup-table tbody th{font-weight:500}.followup-rate{font-size:18px;font-weight:700;color:#0f766e}.followup-status{font-size:12px;padding:4px 8px;border-radius:5px;background:#f3f4f6}.followup-status.tracking{background:#fffbeb;color:#92400e}.followup-status.complete{background:#ecfdf5;color:#065f46}</style>
 <script type="application/json" id="visitFollowupData">PAYLOAD</script>
-<!-- visit-followup:end -->'''.replace('CUTOFF',html.escape(result['cutoff'])).replace('HEADERS',''.join('<th scope="col">'+x+'</th>' for x in ['率','転換 / 対象','追跡未完了','判定']*2)).replace('ROWS',''.join(rows)).replace('START',html.escape(result['cohort_start'])).replace('STATUSNOTE',html.escape(note)).replace('PAYLOAD',json.dumps(payload,ensure_ascii=False))
+<!-- visit-followup:end -->'''.replace('CUTOFF',html.escape(result['cutoff'])).replace('HEADERS',''.join('<th scope="col">'+x+'</th>' for x in ['率','転換 / 対象','追跡未完了','判定']*2)).replace('ROWS',''.join(rows)).replace('START',html.escape(result['cohort_start'])).replace('STATUSNOTE',html.escape(note)).replace('METHOD',render_method(result)).replace('COMPARISON',comparison).replace('PAYLOAD',json.dumps(payload,ensure_ascii=False))
+
+
+def apply_to_report(source, result, store):
+    """Update the monthly report sections while retaining the existing chart data."""
+    source = re.sub(r'(?m)^[ \t]*' + START + r'.*?' + END + r'\n\n?', '', source, flags=re.S)
+    source = re.sub(r'(?m)^[ \t]*<section id="ledgerSalesSection"[^>]*>.*?</section>\n', '', source, flags=re.S)
+    section = render_followup(result, store)
+    existing = r'<!-- visit-followup:start -->.*?<!-- visit-followup:end -->'
+    if re.search(existing, source, flags=re.S):
+        return re.sub(existing, lambda _: section, source, count=1, flags=re.S)
+    if REPEATER_MARKER not in source:
+        raise ValueError('Report has no follow-up section or repeater marker')
+    return source.replace(REPEATER_MARKER, section + '\n\n' + REPEATER_MARKER, 1)
