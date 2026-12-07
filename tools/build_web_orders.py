@@ -113,7 +113,7 @@ def render(source, month):
         label = key.replace('-', '/')
         if entry.get('through_time'):
             label += f'（{int(entry["through"][-2:])}日 {entry["through_time"]} 時点）'
-        elif key == '2026-11':
+        elif key == '2026-11' or int(entry['through'][-2:]) < calendar.monthrange(*map(int, key.split('-')))[1]:
             label += f'（{int(entry["through"][-2:])}日まで）'
         values = [v['confirmed'], v['confirmed'] - v['by_type']['プロポーズ'], v['by_type']['プロポーズ'], v['statuses']['見積中'], v['statuses']['キャンセル']]
         if show_pending:
@@ -126,15 +126,21 @@ def render(source, month):
     explanation = ''
     source_note = '本店のWEBオーダー専用管理一覧を集計しています。'
     footnote = '納品済みはこの受付月の注文の現在の状態であり、当月に納品した件数ではありません。月途中の数値は翌日以降を含まず、前年値は未取得です。売上・見積依頼からの成約率は未取得。店舗予約の合計・ブライダルCPAには加算していません。'
+    store_bridal = current.get('store_bridal')
     if combined:
         row = combined['months'][month]
         assert row['web'] == s['confirmed']
+        store_bridal = row['store_bridal']
+    if store_bridal is not None:
+        web = s['confirmed']
         source_note = '店頭は4店舗の予約台帳、Webは専用管理一覧の有効受付を集計しています。'
-        headline = f'新規ブライダル予約 {row["store_bridal"] + row["web"]}件'
-        explanation = f'<p class="text-lg mb-2">店頭 {row["store_bridal"]}件 ＋ Webオーダー {row["web"]}件</p>'
+        headline = f'新規ブライダル予約 {store_bridal + web}件'
+        explanation = f'<p class="text-lg mb-2">店頭 {store_bridal}件 ＋ Webオーダー {web}件</p>'
         footnote = '全店の新規予約・新規ブライダル予約・CPAには有効Webオーダーを含みます。来店予定日・店舗別の指標は店頭予約が対象です。'
-        payload['store_bridal'] = row['store_bridal']
-        payload['total_bridal'] = row['store_bridal'] + row['web']
+        if current.get('expenses_carried_forward'):
+            footnote = '全店の新規予約・新規ブライダル予約には有効Webオーダーを含みます。来店予定日・店舗別の指標は店頭予約が対象です。CPAは当月の媒体費確認後に算出します。'
+        payload['store_bridal'] = store_bridal
+        payload['total_bridal'] = store_bridal + web
     return f'''{START}
 <section id="webOrdersSection" class="glass-card p-6 mb-8" aria-labelledby="webOrdersHeading">
   <h2 id="webOrdersHeading" class="text-xl font-bold text-gray-800 mb-3">{headline}</h2>{explanation}

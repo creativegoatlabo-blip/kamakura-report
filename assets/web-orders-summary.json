@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "observed_on": "2026-11-05",
+  "observed_on": "2026-12-08",
   "source": "鎌倉本店管理画面 > WEBオーダー専用一覧",
   "basis": "受付日。ステータスは確認日時点。氏名にテスト・てすと・testを含む登録は除外。",
   "coverage": "2026年11月の全店レポートでは、2025年5月〜2026年11月に受け付けたWebオーダーを12月1日に再確認し、有効注文を全店の新規予約数とCPAに含めています。",
@@ -519,6 +519,20 @@
           }
         }
       }
+    },
+    "2026-12": {
+      "through": "2026-12-07",
+      "observed_on": "2026-12-08",
+      "excluded_tests": 0,
+      "counts": [
+        {
+          "type": "プロポーズ",
+          "status": "製作中",
+          "count": 2
+        }
+      ],
+      "store_bridal": 42,
+      "expenses_carried_forward": true
     }
   }
 }

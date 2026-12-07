@@ -19,6 +19,8 @@ test('March report includes full April actuals for every requested monthly metri
 });
 
 test('all chart series use exactly twelve fiscal months and retain missing values', () => {
+    const latestMonth = read('all_course_report.html').daily_trend.month;
+    const completedSlots = (Number(latestMonth.slice(5)) + 7) % 12 + 1;
     for (const [filename, d] of reports) {
         for (const key of ['monthly_trend', 'new_monthly_trend', 'sales_trend', 'prev_sales_trend', 'monthly_cost_trend', 'bridal_cpa_trend']) {
             for (const [name, values] of Object.entries(d[key] || {})) {
@@ -27,7 +29,7 @@ test('all chart series use exactly twelve fiscal months and retain missing value
         }
         if (d.daily_trend.month >= '2026-05') {
             for (const [name, values] of Object.entries(d.new_monthly_trend)) {
-                if (name.startsWith('current_')) assert.ok(values.slice(7).every(v => v === null), filename + ':received:' + name);
+                if (name.startsWith('current_')) assert.ok(values.slice(completedSlots).every(v => v === null), filename + ':received:' + name);
             }
             const acquired = filename.startsWith('kamakura_') ? 27063362 : filename.startsWith('yokohama_') ? 7249990 : filename.startsWith('kuramae_') ? 7459396 : filename.startsWith('all_') ? 45602288 : 3829540;
             assert.equal(d.sales_trend.sales[5], acquired, filename + ': October verified ledger coverage');
@@ -38,13 +40,15 @@ test('all chart series use exactly twelve fiscal months and retain missing value
     }
 });
 
-test('October archive shows already accepted visits in later months from the closed November ledger', () => {
+test('the October archive shows the latest verified December and later visits in the same fiscal year', () => {
     const booked = read('all_course_report_2026_10.html').monthly_trend;
+    const latest = read('all_course_report.html').monthly_trend;
     assert.deepEqual(booked.labels.slice(7, 10), ['12月', '1月', '2月']);
-    assert.deepEqual(booked.current_reservations.slice(7), [229, 26, 1, null, null]);
-    assert.deepEqual(booked.current_cancels.slice(7), [22, 3, 1, null, null]);
-    assert.deepEqual(booked.current_bridal.slice(7), [77, 18, 0, null, null]);
-    assert.deepEqual(booked.current_fashion.slice(7), [120, 5, 0, null, null]);
+    for (const measure of ['reservations', 'cancels', 'bridal', 'fashion']) {
+        const key = 'current_' + measure;
+        assert.deepEqual(booked[key].slice(7), latest[key].slice(7));
+    }
+    assert.ok(booked.current_reservations[7] > 0);
 });
 
 test('monthly reservation charts reconcile to the existing day-level snapshot for every report', () => {
@@ -79,7 +83,14 @@ test('all-store bookings reconcile to stores and accepted Web orders', () => {
     const all = read('all_course_report.html');
     const stores = ['kamakura_course_report', 'yokohama_course_report', 'course_report', 'kuramae_course_report'].map(s => read(s + '.html'));
     const source = JSON.parse(fs.readFileSync('assets/web-orders-summary.json', 'utf8'));
-    const snapshot = source.months[all.daily_trend.month].combined_reporting;
+    const history = Object.values(source.months).reverse().find(row => row.combined_reporting).combined_reporting.months;
+    const [year, monthNumber] = all.daily_trend.month.split('-').map(Number);
+    const fiscalYear = year - Number(monthNumber < 5);
+    function webCount(month) {
+        if (month in history) return history[month].web;
+        const confirmed = new Set(['製作中', '納品済み']);
+        return sum(source.months[month].counts.filter(row => confirmed.has(row.status)).map(row => row.count));
+    }
     for (const section of ['monthly_trend', 'new_monthly_trend']) {
         for (const [key, values] of Object.entries(all[section])) {
             if (key === 'labels') continue;
@@ -88,12 +99,12 @@ test('all-store bookings reconcile to stores and accepted Web orders', () => {
                 let expected = sum(stores.map(s => s[section][key][i]));
                 if (section === 'new_monthly_trend') {
                     const prefix = key.split('_')[0];
-                    const month = all.monthly_cost_trend[prefix + '_meta'][i].month;
+                    const month = new Date(Date.UTC(fiscalYear - Number(prefix === 'previous'), 4 + i, 1)).toISOString().slice(0, 7);
                     // The December close refreshed October cancellations in the all-store comparison.
                     if (month === '2026-10') {
                         expected = {current_bridal: 152, current_reservations: 384, current_fashion: 179}[key];
                     }
-                    if (!key.endsWith('_fashion')) expected += snapshot.months[month].web;
+                    if (!key.endsWith('_fashion')) expected += webCount(month);
                 }
                 assert.equal(value, expected, section + ':' + key + ':' + i);
             });
