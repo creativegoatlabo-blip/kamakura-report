@@ -521,17 +521,22 @@
       }
     },
     "2026-12": {
-      "through": "2026-12-07",
-      "observed_on": "2026-12-08",
+      "through": "2026-12-10",
+      "observed_on": "2026-12-11",
       "excluded_tests": 0,
       "counts": [
         {
           "type": "プロポーズ",
           "status": "製作中",
-          "count": 2
+          "count": 1
+        },
+        {
+          "type": "プロポーズ",
+          "status": "納品済み",
+          "count": 1
         }
       ],
-      "store_bridal": 42,
+      "store_bridal": 58,
       "expenses_carried_forward": true
     }
   }
