@@ -137,6 +137,24 @@
                 </div>
             </div>
         </header>
+        <section id="bridalDailyPace" class="glass-card mb-6 border-l-4 border-pink-500 p-5" aria-labelledby="bridalDailyPaceHeading">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 id="bridalDailyPaceHeading" class="text-lg font-bold text-gray-800">全店のブライダル予約 日平均</h2>
+                    <p id="bridalDailyPacePeriod" class="mt-1 text-sm text-gray-600">12月1〜10日受付分・有効Webオーダーを含む</p>
+                </div>
+                <dl class="grid grid-cols-2 gap-x-8 text-gray-800">
+                    <div>
+                        <dt class="text-sm text-gray-600">目標</dt>
+                        <dd class="whitespace-nowrap font-bold"><span class="text-3xl">9</span> 件／日</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm text-gray-600">実績</dt>
+                        <dd class="whitespace-nowrap font-bold"><span id="bridalDailyPaceValue" class="text-3xl">6.0</span> 件／日</dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
 <section id="receiptThroughSummary" class="glass-card p-6 mb-8" aria-labelledby="receiptThroughHeading"><h2 id="receiptThroughHeading" class="text-xl font-bold text-gray-800">12月1〜10日の新規予約</h2><p class="mt-1 text-sm text-gray-600">受付日基準。確認時点のキャンセルと、テスト・関係者予約を除外。</p><p class="mt-3 text-lg"><strong>全コース 157件</strong> ／ <strong>ブライダル 60件</strong>（前年同期 112件、前年同期比 53.6%）</p><table class="mt-3 w-full max-w-lg text-sm"><thead><tr class="border-b border-gray-200"><th scope="col" class="text-left">店舗・受付経路</th><th scope="col" class="text-right">全コース</th><th scope="col" class="text-right">ブライダル</th></tr></thead><tbody><tr class="border-b border-gray-100"><th scope="row" class="py-2 text-left font-medium">鎌倉本店</th><td class="text-right">70件</td><td class="text-right">25件</td></tr><tr class="border-b border-gray-100"><th scope="row" class="py-2 text-left font-medium">横浜元町</th><td class="text-right">46件</td><td class="text-right">10件</td></tr><tr class="border-b border-gray-100"><th scope="row" class="py-2 text-left font-medium">大阪中崎町</th><td class="text-right">19件</td><td class="text-right">11件</td></tr><tr class="border-b border-gray-100"><th scope="row" class="py-2 text-left font-medium">東京蔵前</th><td class="text-right">20件</td><td class="text-right">12件</td></tr><tr class="border-b border-gray-100"><th scope="row" class="py-2 text-left font-medium">Webオーダー</th><td class="text-right">2件</td><td class="text-right">2件</td></tr></tbody></table><p class="mt-3 text-xs text-gray-600">全店計は有効Webオーダーを含みます。前年同期は東京蔵前の開業前です。</p></section>
 
 
@@ -669,6 +687,12 @@
         }
 
         function initDashboard(data) {
+            const receipts = data.receipt_summary;
+            const calendarDays = (Date.parse(receipts.through) - Date.parse(receipts.from)) / (24 * 60 * 60 * 1000) + 1;
+            document.getElementById('bridalDailyPaceValue').textContent = (receipts.current.bridal / calendarDays).toFixed(1);
+            document.getElementById('bridalDailyPacePeriod').textContent =
+                `${Number(receipts.from.slice(5, 7))}月${Number(receipts.from.slice(8))}〜${Number(receipts.through.slice(8))}日受付分・有効Webオーダーを含む`;
+
             document.getElementById('generatedAt').textContent = `Generated: ${data.meta.generated_at}`;
 
             // 絶対値（比較モードに依存しない）
